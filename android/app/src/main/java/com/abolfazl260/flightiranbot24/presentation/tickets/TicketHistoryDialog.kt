@@ -32,7 +32,12 @@ internal fun TicketHistoryDialog(model: TicketHistoryViewModel, onDismiss: () ->
             verticalArrangement=Arrangement.spacedBy(10.dp)) {
             when(val value=state) {
                 HistoryUiState.Loading -> Text("در حال دریافت تاریخچه…")
-                HistoryUiState.Error -> { Text("دریافت تاریخچه ناموفق بود."); TextButton(onClick=model::retry){Text("تلاش دوباره")} }
+                is HistoryUiState.Error -> {
+                    Text(value.message, color = MaterialTheme.colorScheme.error)
+                    if (value.retryable) {
+                        TextButton(onClick = model::retry) { Text("تلاش دوباره") }
+                    }
+                }
                 is HistoryUiState.Routes -> {
                     if(value.page.routes.isEmpty())Text("هنوز مسیری دارای تاریخچه نیست.")
                     value.page.routes.forEach { (o,d) -> TextButton(onClick={model.open(o,d)}){Text("از $o به $d")} }
