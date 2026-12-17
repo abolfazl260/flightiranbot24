@@ -9,6 +9,14 @@ ordered points (`day`, `price_toman`, `sample_count`, `last_observed_at`), actua
 Empty history has no points and a null observation time; errors are 4xx/503,
 never synthetic data. Clients reject route mismatches and invalid observations.
 
+Android maps transport failures to distinct states: 403 (access denied), 404
+(no route history), 422 (invalid route), 503/other 5xx (temporary server
+failure), timeout, connection failure, invalid endpoint and malformed JSON.
+Retry is offered only for transient failures. Technical logs contain only the
+endpoint category, HTTP status or exception class; origin/destination and query
+values are deliberately excluded. A successful empty 200 response remains the
+canonical no-history state.
+
 The source is the existing `mz724_price_snapshots` SQLite repository. Both the
 Telegram chart and public projection use minimum/count/max grouped by UTC date,
 within 21 calendar days including today, excluding future observations. Server

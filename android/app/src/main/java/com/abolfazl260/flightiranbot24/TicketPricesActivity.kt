@@ -12,6 +12,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -43,6 +45,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.ContentScale
@@ -54,7 +59,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -543,136 +547,62 @@ private fun FareCard(fare: TicketFare, onOpenHistory: (() -> Unit)?) {
         else -> MaterialTheme.colorScheme.errorContainer
     }
     val average = fare.averageToman?.takeIf { it > 0 }
-    // The shared FareSummaryCard is the single source of the snapshot timestamp.
-    val largeType = LocalDensity.current.fontScale >= 1.4f
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.48f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (largeType) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        FareCityIcon(city = fare.destination, size = 38.dp)
-                        Text(
-                            fare.destination,
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    if (change != null) FareChangeBadge(change, changeColor, badgeBackground)
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                FareCityIcon(city = fare.destination, modifier = Modifier.size(96.dp, 72.dp))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        FareCityIcon(city = fare.destination, size = 38.dp)
-                        Text(
-                            fare.destination,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    if (change != null) FareChangeBadge(change, changeColor, badgeBackground)
-                }
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(
-                    "کمترین قیمت ثبت‌شده",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (largeType || number.format(fare.currentToman).length > 11) {
                     Text(
-                        number.format(fare.currentToman),
-                        style = MaterialTheme.typography.headlineSmall,
+                        fare.destination,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                    )
-                    Text(
-                        "تومان",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    Row(
-                        verticalAlignment = Alignment.Bottom,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp),
-                    ) {
-                        Text(
-                            number.format(fare.currentToman),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            "تومان",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-
-            if (largeType) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        "میانگین قیمت",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        average?.let { number.format(it) + " تومان" } ?: "در دسترس نیست",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                    )
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        "میانگین قیمت",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        average?.let { number.format(it) + " تومان" } ?: "در دسترس نیست",
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.End,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    if (change != null) FareChangeBadge(change, changeColor, badgeBackground)
                 }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FarePriceColumn(
+                    title = "کمترین قیمت ثبت‌شده",
+                    amount = number.format(fare.currentToman),
+                    prominent = true,
+                    modifier = Modifier.weight(1f),
+                )
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .heightIn(min = 68.dp)
+                        .background(MaterialTheme.colorScheme.outlineVariant),
+                )
+                FarePriceColumn(
+                    title = "میانگین قیمت",
+                    amount = average?.let(number::format),
+                    prominent = false,
+                    modifier = Modifier.weight(1f),
+                )
             }
 
             if (onOpenHistory != null) {
@@ -680,25 +610,75 @@ private fun FareCard(fare: TicketFare, onOpenHistory: (() -> Unit)?) {
                     onClick = onOpenHistory,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
-                    if (largeType) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.Start,
-                        ) {
-                            Text("روند قیمت این مسیر")
-                            Text("مشاهده نمودار ←", fontWeight = FontWeight.Bold)
-                        }
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text("روند قیمت این مسیر")
-                            Text("مشاهده نمودار ←", fontWeight = FontWeight.Bold)
-                        }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("روند قیمت این مسیر")
+                        Text("مشاهده نمودار ←", fontWeight = FontWeight.Bold)
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FarePriceColumn(
+    title: String,
+    amount: String?,
+    prominent: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val amountText = amount?.let {
+        buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(it) }
+            append(" ")
+            withStyle(
+                SpanStyle(
+                    fontSize = MaterialTheme.typography.labelMedium.fontSize,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Normal,
+                ),
+            ) { append("تومان") }
+        }
+    }
+    Surface(
+        modifier = modifier,
+        color = if (prominent) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
+        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+        shape = RoundedCornerShape(14.dp),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                title,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+            )
+            if (amountText != null) {
+                Text(
+                    amountText,
+                    style = if (prominent) MaterialTheme.typography.titleLarge
+                    else MaterialTheme.typography.titleMedium,
+                    color = if (prominent) MaterialTheme.colorScheme.onSurface
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    softWrap = true,
+                )
+            } else {
+                Text(
+                    "در دسترس نیست",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    softWrap = true,
+                )
             }
         }
     }
@@ -723,25 +703,40 @@ private fun FareChangeBadge(
 }
 
 /**
- * One resource per city, shared by origin chips and destination fare cards.
- * When the corresponding drawable-nodpi WebP asset has not been installed yet,
- * it is deliberately omitted rather than showing a broken placeholder.
+ * Reuses the existing city drawable assets in a larger 4:3 frame.
+ * Unknown/missing assets get a themed fallback instead of a broken image.
  */
 @Composable
-private fun FareCityIcon(city: String, size: Dp) {
-    val resourceName = fareCityIconName(city) ?: return
+private fun FareCityIcon(city: String, modifier: Modifier) {
+    val resourceName = fareCityIconName(city)
     val context = LocalContext.current
     val drawableId = remember(context, resourceName) {
-        @Suppress("DiscouragedApi")
-        context.resources.getIdentifier(resourceName, "drawable", context.packageName)
+        if (resourceName == null) 0 else {
+            @Suppress("DiscouragedApi")
+            context.resources.getIdentifier(resourceName, "drawable", context.packageName)
+        }
     }
-    if (drawableId != 0) {
-        Image(
-            painter = painterResource(drawableId),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.size(size),
-        )
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (drawableId != 0) {
+            Image(
+                painter = painterResource(drawableId),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Text(
+                city.take(1),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+            )
+        }
     }
 }
 

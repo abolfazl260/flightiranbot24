@@ -131,6 +131,10 @@ def create_app(
         try:
             return await public_history.routes(offset)
         except Exception as exc:
+            LOGGER.warning(
+                "public_ticket_history_routes_failed error_type=%s",
+                type(exc).__name__,
+            )
             raise HTTPException(503, "History unavailable") from exc
 
     @app.get("/api/v1/tickets/history")
@@ -146,6 +150,10 @@ def create_app(
         try:
             return await public_history.get(origin.strip(), destination.strip())
         except Exception as exc:
+            LOGGER.warning(
+                "public_ticket_history_failed error_type=%s",
+                type(exc).__name__,
+            )
             raise HTTPException(503, "History unavailable") from exc
 
     @app.get("/api/session")
