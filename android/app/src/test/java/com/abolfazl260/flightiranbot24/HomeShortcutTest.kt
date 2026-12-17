@@ -33,8 +33,10 @@ class HomeShortcutTest {
         val homeServices = LocalHomeRepository().loadHomeSections().online
         assertTrue(homeServices.containsAll(requiredHomeServices))
         assertEquals(10, homeServices.size)
-        assertFalse(homeServices.contains(HomeDestination.SUPPORT))
-        assertFalse(homeServices.contains(HomeDestination.PRIVACY))
+        // The repository is also the Services-tab catalogue, so Support and
+        // Privacy stay here; the Home UI explicitly renders only requiredHomeServices.
+        assertTrue(homeServices.contains(HomeDestination.SUPPORT))
+        assertTrue(homeServices.contains(HomeDestination.PRIVACY))
         assertFalse(homeServices.contains(HomeDestination.TELEGRAM_AIRPORTS))
     }
 
