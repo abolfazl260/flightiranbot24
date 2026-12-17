@@ -65,7 +65,7 @@ internal fun ExperiencesPanel(initialTarget: String,compact: Boolean=true){
                     TextButton(onClick={filterKind=kind;target="";offset=0}){Text((if(filterKind==kind)"✓ "else "")+label)}
                 }
             }
-            OutlinedTextField(target.substringAfter(':',""),{target=if(it.isBlank())"" else filterKind+":"+it;offset=0},label={Text("کد یا شناسهٔ راهنمای انتخاب‌شده")},modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(target.substringAfter(':',""),{target=if(it.isBlank())"" else filterKind+":"+it;offset=0},label={Text("کد فرودگاه، شناسه ایرلاین، مسیر AAA-BBB یا شناسه پرواز")},modifier=Modifier.fillMaxWidth())
             OutlinedTextField(search,{search=it;offset=0},label={Text("جست‌وجوی متن تجربه")},modifier=Modifier.fillMaxWidth())
             Row {TextButton(onClick={sort="newest";offset=0}){Text((if(sort=="newest")"✓ "else "")+"جدیدترین")}
                 TextButton(onClick={sort="helpful";offset=0}){Text((if(sort=="helpful")"✓ "else "")+"مفیدترین")}
@@ -74,8 +74,9 @@ internal fun ExperiencesPanel(initialTarget: String,compact: Boolean=true){
         if(loading)Text("در حال دریافت تجربه‌های منتشرشده…")
         if(error)Text("تجربه‌ها فعلاً در دسترس نیستند؛ اتصال یا همگام‌سازی را دوباره بررسی کنید.",color=MaterialTheme.colorScheme.error)
         page?.let { data->
-            Text(if(data.count==0)"هنوز رأی رضایت کلیِ تأییدشده‌ای موجود نیست." else
-                "رضایت کلی: ${number.format(data.average)} از ۵ · ${number.format(data.count)} رأی"+(if(data.lowSample)" · نمونه کم؛ قابل مقایسه نیست"else ""))
+            Text("تعداد تجربه‌های منتشرشده: ${number.format(data.totalExperiences)}")
+            Text(if(data.ratingCount==0)"هنوز رأی رضایت کلیِ تأییدشده‌ای موجود نیست." else
+                "رضایت کلی: ${number.format(data.average)} از ۵ · ${number.format(data.ratingCount)} رأی"+(if(data.lowSample)" · نمونه کم؛ قابل مقایسه نیست"else ""))
             Text("میانگین سادهٔ رأی‌های منتشرشده؛ هر معیار فقط از رأی همان معیار محاسبه می‌شود. امتیاز کل از ترکیب معیارها ساخته نمی‌شود.")
             data.criteria.forEach { (key,summary) ->
                 Text((experienceCriteriaLabels[key]?:key)+": "+number.format(summary.average)+
@@ -93,7 +94,9 @@ internal fun ExperiencesPanel(initialTarget: String,compact: Boolean=true){
                     Text(if(expanded)row.text else row.text.take(160)+(if(row.text.length>160)"…"else ""))
                     TextButton(onClick={expanded=!expanded}){Text(if(expanded)"بستن متن"else "متن کامل")}
                     Text("مفید برای ${number.format(row.helpful)} مسافر")
-                    TextButton(onClick={context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(BotLinks.BOT+"?start=xp_review_"+row.id)))}){Text("رأی مفید بودن / گزارش با هویت تلگرام")}
+                    TextButton(onClick={context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(BotLinks.BOT+"?start=xp_review_"+row.id)))}){Text("رأی مفید بودن")}
+                    TextButton(onClick={context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(BotLinks.BOT+"?start=xp_review_"+row.id)))}){Text("گزارش محتوا در تلگرام")}
+
                 }}
             }
             if (!compact) {
@@ -112,7 +115,7 @@ internal fun ExperiencesPanel(initialTarget: String,compact: Boolean=true){
         TextButton(onClick={reload++}){Text("تازه‌سازی")}
         TextButton(onClick={context.startActivity(Intent(context,ExperiencesActivity::class.java).putExtra("target",if(compact)initialTarget else ""))}){Text(if(compact)"همه تجربه‌های این زمینه"else "همه تجربه‌ها")}
         TextButton(onClick={
-            val payload=if(target.matches(Regex("(airport:[A-Z]{3}|airline:[a-z0-9-]{2,40}|country:[A-Z]{2}|route:[A-Z]{3}-[A-Z]{3})")))"xp_"+target.replace(":","_") else "experiences"
+            val payload=if(target.matches(Regex("(airport:[A-Z]{3}|airline:[a-z0-9-]{2,80}|country:[A-Z]{2}|route:[A-Z]{3}-[A-Z]{3}|flight:[A-Z0-9-]{2,16})")))"xp_"+target.replace(":","_") else "experiences"
             context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(BotLinks.BOT+"?start="+payload)))
         }){Text("ثبت / مدیریت تجربه با ورود امن تلگرام")}
     }
