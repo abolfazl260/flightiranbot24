@@ -62,6 +62,8 @@ async def test_all_51_original_messages_round_trip_immutable_and_withheld(tmp_pa
         targets=["airport:IKA", "airline:iran-air", "airline:iran-airtour", "country:IR"],
     )
     public = await service.public(target="airport:IKA")
+    assert public["stats"]["total"] == 1
+    assert public["stats"]["rating_count"] == 0
     assert public["stats"]["average"] is None
     assert public["items"][0]["text"] == "Approved redacted text"
     assert public["items"][0]["display_name"] == raw["records"][0]["author_original"]
@@ -117,6 +119,9 @@ async def test_persistent_user_review_consent_moderation_edit_delete_votes_and_r
     with pytest.raises(ExperienceError):
         await service.interact(a.id, identifier, helpful=True)
     await service.interact(b.id, identifier, report="privacy")
+    await service.interact(b.id, identifier, report="privacy")
+    assert (await service.public())["stats"]["total"] == 1
+    assert "reports" not in (await service.public())
     changed = await service.update(a.id, identifier, **{**values, "consent": False})
     assert changed["experience_mutation"] is True and changed["modified_at"]
     assert not (await service.public())["items"]
