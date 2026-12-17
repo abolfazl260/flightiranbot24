@@ -100,6 +100,7 @@ async def test_persistent_user_review_consent_moderation_edit_delete_votes_and_r
     await service.moderate(identifier, state="approved", reason="Reviewed", actor="operator")
     public = await service.public(target="airport:IKA")
     assert public["stats"] == {
+        "total": 1,
         "criteria": {"cleanliness": {"count": 1, "average": 5.0, "low_sample": True}},
         "rating_count": 1,
         "average": 4.0,
@@ -156,7 +157,7 @@ async def test_invalid_votes_no_consent_rate_limit_and_public_api_leak_boundarie
         await service.submit(user.id, **{**args, "body": args["body"] + "extra"}, rating=5)
     assert error.value.status == 429
     stats = (await service.public())["stats"]
-    assert stats["rating_count"] == 5 and stats["average"] == 3 and stats["comparison_allowed"]
+    assert stats["total"] == 5 and stats["rating_count"] == 5 and stats["average"] == 3 and stats["comparison_allowed"]
     app = create_app(Settings(TELEGRAM_BOT_TOKEN="123456:fake-token"), activity_database=db)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://test") as client:
         response = await client.get("/api/v1/experiences?target=airline:iran-air&sort=rating")
