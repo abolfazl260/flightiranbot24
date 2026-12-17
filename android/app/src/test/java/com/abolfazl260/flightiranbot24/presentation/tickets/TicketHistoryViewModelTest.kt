@@ -24,7 +24,10 @@ class TicketHistoryViewModelTest {
             }
             val model=TicketHistoryViewModel(TicketHistoryRepository(api),dispatcher)
             model.open("A","B");assertSame(HistoryUiState.Loading,model.state.value)
-            advanceUntilIdle();assertSame(HistoryUiState.Error,model.state.value)
+            advanceUntilIdle();assertTrue(model.state.value is HistoryUiState.Error)
+            val failure = model.state.value as HistoryUiState.Error
+            assertTrue(failure.message.contains("اتصال"))
+            assertTrue(failure.retryable)
             failed=false;model.retry();advanceUntilIdle();assertTrue(model.state.value is HistoryUiState.Ready)
             model.open("A","B");model.close();advanceUntilIdle()
             assertSame(HistoryUiState.Loading,model.state.value)
