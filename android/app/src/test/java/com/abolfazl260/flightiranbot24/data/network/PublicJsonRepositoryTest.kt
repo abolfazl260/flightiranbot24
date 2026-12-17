@@ -38,10 +38,10 @@ class PublicJsonRepositoryTest {
                 MockResponse()
                     .setResponseCode(200)
                     .setHeader("Content-Type", "application/json")
-                    .setBody("{\\"status\\":\\"ready\\",\\"count\\":3}")
+                    .setBody("""{"status":"ready","count":3}""")
             )
             server.enqueue(
-                MockResponse().setResponseCode(503).setBody("{\\"error\\":\\"unavailable\\"}")
+                MockResponse().setResponseCode(503).setBody("""{"error":"unavailable"}""")
             )
             val client = PublicHttpClientFactory.create(
                 server.url("/").toString(), allowLoopbackHttpForTests = true
