@@ -37,7 +37,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -77,6 +76,24 @@ internal fun PremiumHomeHero(onPrices: () -> Unit) {
     }
 }
 
+
+@Composable
+internal fun PremiumChecklistSection(onChecklist: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        PremiumSectionTitle(
+            title = stringResource(R.string.home_offline_heading),
+            subtitle = stringResource(R.string.premium_prep_subtitle),
+        )
+        PremiumFeatureCard(
+            modifier = Modifier.fillMaxWidth(),
+            title = stringResource(R.string.checklist_title),
+            detail = stringResource(R.string.premium_checklist_description),
+            imageRes = R.drawable.home_checklist,
+            badge = null,
+            onClick = onChecklist,
+        )
+    }
+}
 
 @Composable
 private fun PremiumFeatureCard(
