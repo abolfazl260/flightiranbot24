@@ -192,6 +192,9 @@ internal fun TravelHomeScreen(
                         onRetry = onRetry,
                     )
                     is HomeUiState.Ready -> {
+                        PremiumChecklistSection(
+                            onChecklist = { onSelect(HomeDestination.OFFLINE_CHECKLIST) },
+                        )
                         PremiumTravelServices(
                             onAllServices = { changeTab(true) },
                             onSelect = onSelect,
