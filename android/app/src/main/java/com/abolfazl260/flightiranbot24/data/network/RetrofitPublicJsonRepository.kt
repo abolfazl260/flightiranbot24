@@ -83,7 +83,7 @@ internal object PublicApiEndpointPolicy {
             if (separator <= 0 || separator != part.lastIndexOf('=')) return null
             val rawKey = part.substring(0, separator)
             val rawValue = part.substring(separator + 1)
-            if (!Regex("[a-z_]+").matches(rawKey) || rawValue.isEmpty()) return null
+            if (!Regex("[a-z_]+").matches(rawKey)) return null
             if (result.containsKey(rawKey)) return null
             if (rawValue.any { !(it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' ||
                     it in "-._~+" || it == '%' ) }) return null
