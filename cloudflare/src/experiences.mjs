@@ -56,7 +56,7 @@ export async function experienceRead(request,env){
   const items=results.map(r=>publicExperience(JSON.parse(r.snapshot_json)));
   if(items.some(r=>!r))return response({error:'Invalid public projection'},503);
   return response({items,next_offset:Number(off)+10<stats.total?Number(off)+10:null,
-   stats:{criteria,rating_count:stats.rating_count,average:stats.rating_count?Math.floor(stats.rating_sum*100/stats.rating_count+0.5)/100:null,
+   stats:{total:stats.total,criteria,rating_count:stats.rating_count,average:stats.rating_count?Math.floor(stats.rating_sum*100/stats.rating_count+0.5)/100:null,
     low_sample:stats.rating_count>0&&!canCompare,comparison_allowed:canCompare}});
 
  }catch{return response({error:'Experiences unavailable'},503);}
