@@ -1,6 +1,5 @@
 package com.abolfazl260.flightiranbot24.data.tickets
 
-import android.util.Log
 import com.abolfazl260.flightiranbot24.domain.network.NetworkResult
 import com.abolfazl260.flightiranbot24.domain.network.PublicJsonRepository
 import com.google.gson.JsonObject
@@ -34,11 +33,11 @@ internal class TicketHistoryRepository(private val api: PublicJsonRepository<Jso
         val path = "api/v1/tickets/history?origin=${encode(origin)}&destination=${encode(destination)}"
         val json = fetch(path, historyRequest = true)
         val value = parse(json) ?: run {
-            Log.w(TAG, "ticket_history_invalid_payload")
+            LOGGER.warning("ticket_history_invalid_payload")
             throw TicketHistoryException("پاسخ تاریخچه معتبر نیست؛ بعداً دوباره تلاش کنید.", true)
         }
         if (value.origin != origin || value.destination != destination) {
-            Log.w(TAG, "ticket_history_route_mismatch")
+            LOGGER.warning("ticket_history_route_mismatch")
             throw TicketHistoryException("پاسخ سرور با مسیر انتخاب‌شده مطابقت ندارد.", false)
         }
         return value
@@ -58,7 +57,7 @@ internal class TicketHistoryRepository(private val api: PublicJsonRepository<Jso
             require(next == null || next in (offset + 1)..10000)
             HistoryRoutes(rows, next)
         } catch (_: Exception) {
-            Log.w(TAG, "ticket_history_routes_invalid_payload")
+            LOGGER.warning("ticket_history_routes_invalid_payload")
             throw TicketHistoryException("فهرست مسیرهای دارای تاریخچه معتبر نیست.", true)
         }
     }
@@ -68,7 +67,7 @@ internal class TicketHistoryRepository(private val api: PublicJsonRepository<Jso
         return when (result) {
             is NetworkResult.Success -> result.value
             is NetworkResult.HttpFailure -> {
-                Log.w(TAG, "ticket_history_http_failure status=${result.statusCode}")
+                LOGGER.warning("ticket_history_http_failure status=${result.statusCode}")
                 when (result.statusCode) {
                     403 -> throw TicketHistoryException("دسترسی به تاریخچه مجاز نیست.", false)
                     404 -> if (historyRequest) {
@@ -83,23 +82,23 @@ internal class TicketHistoryRepository(private val api: PublicJsonRepository<Jso
                 }
             }
             NetworkResult.Timeout -> {
-                Log.w(TAG, "ticket_history_timeout")
+                LOGGER.warning("ticket_history_timeout")
                 throw TicketHistoryException("زمان دریافت تاریخچه به پایان رسید. اتصال را بررسی و دوباره تلاش کنید.", true)
             }
             NetworkResult.ConnectionFailure -> {
-                Log.w(TAG, "ticket_history_connection_failure")
+                LOGGER.warning("ticket_history_connection_failure")
                 throw TicketHistoryException("اتصال به سرور برقرار نشد. اینترنت را بررسی و دوباره تلاش کنید.", true)
             }
             NetworkResult.InvalidEndpoint -> {
-                Log.e(TAG, "ticket_history_endpoint_rejected")
+                LOGGER.warning("ticket_history_endpoint_rejected")
                 throw TicketHistoryException("درخواست تاریخچه از نظر فنی معتبر نیست.", false)
             }
             NetworkResult.InvalidResponse -> {
-                Log.w(TAG, "ticket_history_invalid_http_response")
+                LOGGER.warning("ticket_history_invalid_http_response")
                 throw TicketHistoryException("پاسخ سرور قابل خواندن نیست. دوباره تلاش کنید.", true)
             }
             null -> {
-                Log.w(TAG, "ticket_history_api_unconfigured")
+                LOGGER.warning("ticket_history_api_unconfigured")
                 throw TicketHistoryException("سرویس تاریخچه در این نسخه پیکربندی نشده است.", false)
             }
         }
@@ -159,6 +158,6 @@ internal class TicketHistoryRepository(private val api: PublicJsonRepository<Jso
     }.getOrNull()
 
     private companion object {
-        const val TAG = "TicketHistory"
+        val LOGGER: java.util.logging.Logger = java.util.logging.Logger.getLogger("TicketHistory")
     }
 }
