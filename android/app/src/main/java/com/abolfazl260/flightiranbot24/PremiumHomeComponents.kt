@@ -36,6 +36,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -200,37 +201,149 @@ internal fun PremiumTravelServices(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                stringResource(R.string.premium_services_title),
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 21.sp,
-                color = Ink,
-            )
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(R.string.premium_services_title),
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 21.sp,
+                    color = Ink,
+                )
+                Text(
+                    stringResource(R.string.home_core_services_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Muted,
+                )
+            }
             TextButton(onClick = onAllServices) {
                 Text(stringResource(R.string.premium_all_services), fontSize = 12.sp)
                 Spacer(Modifier.width(3.dp))
                 Text("←", fontSize = 16.sp)
             }
         }
-        // The four bundled WebP images include their own Persian titles.
-        // Two columns keep the artwork legible, including on narrow phones.
+        // Eight direct destinations in a single responsive service section.
+        // Existing feature images are reused where they are already part of the
+        // home; other services use the shared service icon atlas via HomeServiceRow.
         Column(
             modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp)
                 .align(Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PremiumServiceTile("قیمت بلیت", R.drawable.home_tickets,
-                    Modifier.weight(1f)) { onSelect(HomeDestination.TICKET_PRICES) }
-                PremiumServiceTile("راهنمای ویزا", R.drawable.home_visa,
-                    Modifier.weight(1f)) { onSelect(HomeDestination.TELEGRAM_VISA) }
+            HomeCoreServiceCard(
+                title = stringResource(R.string.ticket_prices_title),
+                detail = stringResource(R.string.service_fares_description),
+                imageRes = R.drawable.home_tickets,
+                onClick = { onSelect(HomeDestination.TICKET_PRICES) },
+            )
+            HomeCoreServiceCard(
+                title = stringResource(R.string.iran_fids_title),
+                detail = stringResource(R.string.service_iran_flights_description),
+                icon = "✈",
+                onClick = { onSelect(HomeDestination.IRAN_FLIGHTS) },
+            )
+            HomeCoreServiceCard(
+                title = stringResource(R.string.offline_airports),
+                detail = stringResource(R.string.premium_airport_description),
+                imageRes = R.drawable.home_airport,
+                onClick = { onSelect(HomeDestination.OFFLINE_AIRPORTS) },
+            )
+            HomeCoreServiceCard(
+                title = stringResource(R.string.airlines_title),
+                detail = stringResource(R.string.service_airlines_description),
+                icon = "◈",
+                onClick = { onSelect(HomeDestination.AIRLINES) },
+            )
+            HomeCoreServiceCard(
+                title = stringResource(R.string.passenger_experiences_title),
+                detail = stringResource(R.string.service_experiences_description),
+                icon = "★",
+                onClick = { onSelect(HomeDestination.PASSENGER_EXPERIENCES) },
+            )
+            HomeCoreServiceCard(
+                title = stringResource(R.string.home_assistant_title),
+                detail = stringResource(R.string.service_assistant_description),
+                icon = "✧",
+                onClick = { onSelect(HomeDestination.TELEGRAM_BOT) },
+            )
+            HomeCoreServiceCard(
+                title = stringResource(R.string.open_visa),
+                detail = stringResource(R.string.service_visa_description),
+                imageRes = R.drawable.home_visa,
+                onClick = { onSelect(HomeDestination.TELEGRAM_VISA) },
+            )
+            HomeCoreServiceCard(
+                title = stringResource(R.string.home_useful_title),
+                detail = stringResource(R.string.service_travel_info_description),
+                imageRes = R.drawable.home_travel,
+                onClick = { onSelect(HomeDestination.TELEGRAM_USEFUL) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeCoreServiceCard(
+    title: String,
+    detail: String,
+    onClick: () -> Unit,
+    imageRes: Int? = null,
+    icon: String? = null,
+) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 88.dp)
+            .semantics { contentDescription = "$title. $detail" },
+        shape = RoundedCornerShape(20.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Outline),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (imageRes != null) {
+                Image(
+                    painter = painterResource(imageRes),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(60.dp).clip(RoundedCornerShape(14.dp)),
+                )
+            } else {
+                Surface(
+                    modifier = Modifier.size(60.dp),
+                    color = Sky,
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            icon.orEmpty(),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = Ocean,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PremiumServiceTile("خدمات سفر", R.drawable.home_travel,
-                    Modifier.weight(1f)) { onSelect(HomeDestination.TELEGRAM_USEFUL) }
-                PremiumServiceTile("پشتیبانی", R.drawable.home_support,
-                    Modifier.weight(1f)) { onSelect(HomeDestination.SUPPORT) }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Ink,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                )
+                Text(
+                    detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Muted,
+                    maxLines = 3,
+                )
             }
+            Text("‹", style = MaterialTheme.typography.titleLarge, color = Ocean)
         }
     }
 }
