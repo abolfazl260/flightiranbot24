@@ -82,6 +82,7 @@ class TicketPricesUiTest {
         rule.onAllNodesWithText("مشاهده نمودار ←").onFirst().assertHasClickAction()
         rule.onNodeWithText("از تهران به کیش").assertDoesNotExist()
         rule.onNodeWithText("زمان ثبت").assertDoesNotExist()
+        rule.onNodeWithText("تاریخ ثبت").assertDoesNotExist()
         rule.onNodeWithText("نمودار قیمت این مسیر").assertDoesNotExist()
         rule.onNodeWithText("بدون مقایسه").assertDoesNotExist()
 
