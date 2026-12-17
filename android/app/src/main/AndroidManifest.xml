@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- The official FIDS WebView and the public API require Internet access. -->
+    <!-- Internet access is used by the official FIDS WebView and other app network features. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Normal, non-runtime permission used to detect offline mode in the FIDS WebView. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
