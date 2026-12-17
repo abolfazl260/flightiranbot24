@@ -76,36 +76,6 @@ internal fun PremiumHomeHero(onPrices: () -> Unit) {
     }
 }
 
-@Composable
-internal fun PremiumPreparationSection(
-    onChecklist: () -> Unit,
-    onAirportServices: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        PremiumSectionTitle(
-            title = stringResource(R.string.home_offline_heading),
-            subtitle = stringResource(R.string.premium_prep_subtitle),
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PremiumFeatureCard(
-                modifier = Modifier.weight(1f),
-                title = stringResource(R.string.checklist_title),
-                detail = stringResource(R.string.premium_checklist_description),
-                imageRes = R.drawable.home_checklist,
-                badge = null,
-                onClick = onChecklist,
-            )
-            PremiumFeatureCard(
-                modifier = Modifier.weight(1f),
-                title = stringResource(R.string.offline_airports),
-                detail = stringResource(R.string.premium_airport_description),
-                imageRes = R.drawable.home_airport,
-                badge = null,
-                onClick = onAirportServices,
-            )
-        }
-    }
-}
 
 @Composable
 private fun PremiumFeatureCard(
