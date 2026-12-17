@@ -44,7 +44,7 @@ async def test_history_api_is_public_bounded_and_matches_telegram_repository(tmp
         assert all(set(p) == {"day", "price_toman", "sample_count", "last_observed_at"}
                    for p in body["points"])
         assert "user_id" not in str(body) and "token" not in str(body)
-        assert len((await client.get("/api/v1/tickets/history/routes")).json()["routes"]) == 2
+        assert len((await client.get("/api/v1/tickets/history/routes")).json()["routes"]) == 3
         assert (await client.get("/api/v1/tickets/history/routes?offset=-1")).status_code == 422
         assert (await client.get("/api/v1/tickets/history?origin=A")).status_code == 422
         empty = (await client.get("/api/v1/tickets/history?origin=X&destination=Y")).json()
