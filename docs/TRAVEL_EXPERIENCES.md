@@ -70,13 +70,13 @@ moderation actions record operator, reason, timestamp and content hash privately
 
 `GET /api/v1/experiences?target=airport:IKA&q=...&sort=newest&offset=0` and
 `GET /api/v1/experiences/{id}` return only approved, consented public views.
-Pages contain up to ten records. Supported contexts include airport IATA, stable
+Pages contain up to ten records. The `stats.total` field is the number of published experience records in the complete filtered cohort; `stats.rating_count` is only the number of numeric overall ratings. Criterion `count` values are independent samples for each criterion. These values must never be conflated. Supported contexts include airport IATA, stable
 airline guide IDs, ISO country, IATA route and flight context. Sort by newest,
 helpful or overall satisfaction; rating comparisons require **five actual numeric
 approved ratings**. A smaller sample can show its calculated mean with a clear
 low-sample warning. Zero numeric votes means average=null. Archive text never
 creates a vote. Half-up mean rounding to two decimals is shared with the Worker.
-The mean measures personal satisfaction, never aviation safety or legal accuracy.
+The mean measures personal satisfaction, never aviation safety or legal accuracy. Reports use the private authenticated report operation with reasons `abuse`, `privacy`, `spam`, `inaccurate` or `other`; reports are deduplicated per actor/review and never enter public list or statistics responses.
 
 Native Android guide panels and the public archive display the same contract with
 search/sort/paging, full-text expansion, real dates and low-sample/empty/error
