@@ -54,8 +54,7 @@ internal object PublicApiEndpointPolicy {
                 if (params.keys != setOf("target", "q", "sort", "offset")) return false
                 val selectedTarget = params.getValue("target")
                 val search = params.getValue("q")
-                selectedTarget.isEmpty() || target.matches(selectedTarget)
-                    .also { if (!it) return false }
+                if (selectedTarget.isNotEmpty() && !target.matches(selectedTarget)) return false
                 search.length <= 100 && search.none { it.code < 0x20 || it.code == 0x7f } &&
                     params.getValue("sort") in setOf("newest", "helpful", "rating") &&
                     validOffset(params.getValue("offset"))
