@@ -102,10 +102,14 @@ export function createExperienceView({root,el,request}){
   }catch(e){if(seq===sequence)message(e.message);}
  }
  function report(id){
-  ++sequence;const reasons=el('select',{},...['spam','privacy','abuse','inaccurate','other'].map((v,i)=>el('option',{value:v,text:['هرزنامه','حریم خصوصی','توهین','اطلاعات نادرست','سایر'][i]})));
-  root.replaceChildren(p('گزارش برای بررسی فرستاده می‌شود و عمومی نیست.'),reasons,button('ارسال گزارش',async()=>{
-   try{await perform(`/api/mini/experiences/${id}/report`,{reason:reasons.value});await load();alertText('گزارش برای بررسی ثبت شد.')}catch(e){alertText(e.message)}
-  }),button('انصراف',()=>load()));
+  ++sequence;let confirmed=false;
+  const reasons=el('select',{},...['abuse','privacy','spam','inaccurate','other'].map((v,i)=>el('option',{value:v,text:['محتوای توهین‌آمیز یا نامناسب','انتشار اطلاعات شخصی','تبلیغات یا هرزنامه','محتوای نامرتبط یا نادرست','سایر موارد'][i]})));
+  const submit=button('ادامه و تأیید گزارش',async()=>{
+   if(!confirmed){confirmed=true;submit.textContent='تأیید نهایی و ارسال گزارش';alertText('پس از تأیید، گزارش خصوصی برای بررسی ثبت می‌شود.');return;}
+   submit.disabled=true;
+   try{await perform(`/api/mini/experiences/${id}/report`,{reason:reasons.value});await load();alertText('گزارش برای بررسی ثبت شد.')}catch(e){alertText(e.message);submit.disabled=false;}
+  });
+  root.replaceChildren(p('گزارش‌ها محرمانه‌اند و در فهرست عمومی یا آمار تجربه‌ها نمایش داده نمی‌شوند.'),reasons,submit,button('انصراف',()=>load()));
  }
  async function openReview(id){
   const seq=++sequence;root.replaceChildren(p('در حال دریافت تجربه…'));
