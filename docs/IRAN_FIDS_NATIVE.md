@@ -1,4 +1,4 @@
-# Iran flight information (FIDS) — Android website view and separate data API
+# Iran flight information (FIDS) — Android WebView and separately gated Worker adapter
 
 ## User-facing Android behavior
 
@@ -12,6 +12,14 @@ The **«اطلاعات پرواز ایران»** card opens \`IranFlightsActivit
 - Android already has \`android.permission.INTERNET\`, so this change does not add new permissions or change signing configuration.
 
 **Network availability is not guaranteed.** On 2026-11-01, the official website did not respond from the research environment; the WebView directly accesses it from the user's device/network. A timeout, site policy restricting embedded browsing, TLS error or regional block may still prevent loading. Do not claim the board is verified live until tested on a physical Android device using a network that can open the official site.
+
+## Architecture decision — one Android source of truth
+
+Android must use the official website in the hardened WebView above. Do not add a native airport selector, flight DTO/parser, repository, ViewModel, polling job, HTML scraper, or guessed endpoint alongside it. The website owns its airport selection, arrivals/departures, filters, search, and flight presentation. The app owns only the WebView lifecycle, trusted-origin navigation, TLS/network error handling, loading timeout, retry, and browser fallback.
+
+The Android-only `IranFidsRepository`, `IranFidsViewModel`, and their parser tests are intentionally removed: they depended on a first-party Worker contract that has no verified upstream source and were not wired into `IranFlightsActivity`. Keeping them would imply a second supported Android implementation and invite accidental activation of unverified data. The generic Android networking stack remains because other app features use it.
+
+The Cloudflare adapter described below is a separate, disabled integration boundary for the Telegram Mini App. It must remain unavailable until an authorized source feed, real response fixtures, and redistribution rights are verified. Do not route Android through that adapter or remove it as part of this Android cleanup.
 
 ## Separate Telegram Mini App / Cloudflare Worker implementation
 
