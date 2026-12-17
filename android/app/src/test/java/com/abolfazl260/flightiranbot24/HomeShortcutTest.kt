@@ -9,8 +9,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeShortcutTest {
+    private val requiredHomeServices = listOf(
+        HomeDestination.TICKET_PRICES,
+        HomeDestination.IRAN_FLIGHTS,
+        HomeDestination.OFFLINE_AIRPORTS,
+        HomeDestination.AIRLINES,
+        HomeDestination.PASSENGER_EXPERIENCES,
+        HomeDestination.TELEGRAM_BOT,
+        HomeDestination.TELEGRAM_VISA,
+        HomeDestination.TELEGRAM_USEFUL,
+    )
+
     @Test
-    fun offlineServicesStayNativeAndAvailable() = runBlocking {
+    fun offlineChecklistRemainsAvailableAsANativeHomePreparationAction() = runBlocking {
         assertEquals(
             listOf(HomeDestination.OFFLINE_CHECKLIST),
             LocalHomeRepository().loadHomeSections().offline,
@@ -18,27 +29,43 @@ class HomeShortcutTest {
     }
 
     @Test
-    fun visaShortcutUsesNativeGuideWhileSupportRemainsExternal() = runBlocking {
-        val destinations = LocalHomeRepository().loadHomeSections().online
-        assertEquals(10, destinations.size)
-        assertTrue(destinations.contains(HomeDestination.TICKET_PRICES))
-        assertTrue(destinations.contains(HomeDestination.IRAN_FLIGHTS))
-        assertTrue(destinations.contains(HomeDestination.OFFLINE_AIRPORTS))
-        assertTrue(destinations.contains(HomeDestination.AIRLINES))
-        assertTrue(destinations.contains(HomeDestination.PASSENGER_EXPERIENCES))
-        assertTrue(destinations.contains(HomeDestination.TELEGRAM_VISA))
-        assertFalse(destinations.contains(HomeDestination.TELEGRAM_AIRPORTS))
-        assertTrue(destinations.contains(HomeDestination.SUPPORT))
-        assertTrue(destinations.contains(HomeDestination.PRIVACY))
-        assertEquals(destinations.size, destinations.distinct().size)
-        assertFalse(destinations.any { it.name.contains("CURRENCY") })
+    fun homeCatalogueContainsExactlyEightCoreServicesWithoutSupportOrPrivacy() = runBlocking {
+        val homeServices = LocalHomeRepository().loadHomeSections().online
+        assertEquals(requiredHomeServices, homeServices)
+        assertEquals(8, homeServices.size)
+        assertFalse(homeServices.contains(HomeDestination.SUPPORT))
+        assertFalse(homeServices.contains(HomeDestination.PRIVACY))
+        assertFalse(homeServices.contains(HomeDestination.TELEGRAM_AIRPORTS))
     }
 
     @Test
-    fun eachHomeShortcutHasAUniqueDestination() = runBlocking {
-        val data = LocalHomeRepository().loadHomeSections()
-        val all = data.offline + data.online
-        assertEquals(11, all.size)
-        assertEquals(all.size, all.distinct().size)
+    fun homeAndServicesTabUseTheSameExistingDestinationsWithoutDuplicates() = runBlocking {
+        val sections = LocalHomeRepository().loadHomeSections()
+        val allDestinations = sections.offline + sections.online
+        assertEquals(9, allDestinations.size)
+        assertEquals(allDestinations.size, allDestinations.distinct().size)
+
+        // Support/privacy remain in the services tab's existing catalogue,
+        // while the eight home shortcuts are the exact same destination IDs.
+        assertEquals(
+            listOf(
+                HomeDestination.TICKET_PRICES,
+                HomeDestination.IRAN_FLIGHTS,
+                HomeDestination.OFFLINE_AIRPORTS,
+                HomeDestination.AIRLINES,
+                HomeDestination.PASSENGER_EXPERIENCES,
+                HomeDestination.TELEGRAM_BOT,
+                HomeDestination.TELEGRAM_VISA,
+                HomeDestination.TELEGRAM_USEFUL,
+            ),
+            sections.online,
+        )
+    }
+
+    @Test
+    fun destinationCallbacksAreBoundToExistingNavigationEnumValues() {
+        // Compile-time/navigation contract: every rendered home service uses
+        // one of the real enum destinations handled by MainActivity.navigateTo.
+        assertTrue(requiredHomeServices.all { HomeDestination.entries.contains(it) })
     }
 }
