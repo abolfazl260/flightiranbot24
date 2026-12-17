@@ -113,6 +113,8 @@ class MainActivity : ComponentActivity() {
         when (destination) {
             HomeDestination.AIRLINES ->
                 startActivity(Intent(this, AirlineDirectoryActivity::class.java))
+            HomeDestination.PASSENGER_EXPERIENCES ->
+                startActivity(Intent(this, ExperiencesActivity::class.java))
             HomeDestination.OFFLINE_AIRPORTS, HomeDestination.TELEGRAM_AIRPORTS ->
                 startActivity(Intent(this, AirportDirectoryActivity::class.java))
             HomeDestination.OFFLINE_CHECKLIST ->
@@ -316,6 +318,7 @@ private fun HomeServiceRow(destination: HomeDestination, onClick: () -> Unit) {
 
 private fun HomeDestination.serviceIconSlot(): Int = when (this) {
     HomeDestination.AIRLINES -> 1
+    HomeDestination.PASSENGER_EXPERIENCES -> 2
     HomeDestination.TICKET_PRICES -> 0
     HomeDestination.IRAN_FLIGHTS, HomeDestination.TELEGRAM_AIRPORTS,
     HomeDestination.OFFLINE_AIRPORTS -> 1
@@ -328,6 +331,7 @@ private fun HomeDestination.serviceIconSlot(): Int = when (this) {
 
 private fun HomeDestination.serviceDescriptionResource(): Int = when (this) {
     HomeDestination.AIRLINES -> R.string.service_airlines_description
+    HomeDestination.PASSENGER_EXPERIENCES -> R.string.service_experiences_description
     HomeDestination.TICKET_PRICES -> R.string.service_fares_description
     HomeDestination.IRAN_FLIGHTS -> R.string.service_iran_flights_description
     HomeDestination.TELEGRAM_AIRPORTS, HomeDestination.OFFLINE_AIRPORTS ->
@@ -354,6 +358,7 @@ private fun HomeSectionHeading(title: String, subtitle: String) {
 
 private fun HomeDestination.labelResource(): Int = when (this) {
     HomeDestination.AIRLINES -> R.string.airlines_title
+    HomeDestination.PASSENGER_EXPERIENCES -> R.string.passenger_experiences_title
     HomeDestination.OFFLINE_AIRPORTS -> R.string.offline_airports
     HomeDestination.OFFLINE_CHECKLIST -> R.string.checklist_title
     HomeDestination.TICKET_PRICES -> R.string.ticket_prices_title
