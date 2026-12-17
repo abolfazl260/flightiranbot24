@@ -16,8 +16,8 @@ internal val experienceCriteriaLabels = linkedMapOf(
     "signage" to "راهنمایی", "queues" to "صف", "services" to "خدمات",
 )
 internal data class CriterionSummary(val count: Int, val average: Double, val lowSample: Boolean)
-internal data class ExperiencePage(val items: List<PublicExperience>,val next: Int?,val count: Int,
-    val average: Double?,val lowSample: Boolean,val comparison: Boolean, val criteria: Map<String,CriterionSummary> = emptyMap())
+internal data class ExperiencePage(val items: List<PublicExperience>,val next: Int?,val totalExperiences: Int,
+    val ratingCount: Int,val average: Double?,val lowSample: Boolean,val comparison: Boolean, val criteria: Map<String,CriterionSummary> = emptyMap())
 internal class ExperiencesRepository(private val api: PublicJsonRepository<JsonObject>?) {
     suspend fun load(target: String,search: String="",sort: String="newest",offset: Int=0): ExperiencePage {
         fun encode(v:String)=URLEncoder.encode(v,"UTF-8")
@@ -26,9 +26,9 @@ internal class ExperiencesRepository(private val api: PublicJsonRepository<JsonO
         return parse(raw)?:error("Invalid public experiences")
     }
     fun parse(raw: JsonObject): ExperiencePage?=runCatching {
-        val stats=raw.getAsJsonObject("stats");val count=stats.get("rating_count").asInt
+        val stats=raw.getAsJsonObject("stats");val total=stats.get("total").asInt;val count=stats.get("rating_count").asInt
         val average=stats.get("average").takeUnless{it.isJsonNull}?.asDouble
-        require(count>=0&&(if(count==0)average==null else average!=null&&average.isFinite()&&average in 1.0..5.0))
+        require(total>=count&&count>=0&&(if(count==0)average==null else average!=null&&average.isFinite()&&average in 1.0..5.0))
         require(stats.get("comparison_allowed").asBoolean==(count>=5))
         require(stats.get("low_sample").asBoolean==(count in 1..4))
         val summaries=(stats.getAsJsonObject("criteria")?:JsonObject()).entrySet().associate { (key,v) ->
@@ -41,7 +41,7 @@ internal class ExperiencesRepository(private val api: PublicJsonRepository<JsonO
             require(count>0 && average.isFinite() && average in 1.0..5.0 && low==(count<5))
             key to CriterionSummary(count,average,low)
         }
-        val values=raw.getAsJsonArray("items");require(values.size()<=10)
+        val values=raw.getAsJsonArray("items");require(values.size()<=10&&total>=values.size())
         val rows=values.map { item->
             val r=item.asJsonObject;val id=r.get("id").asLong;val kind=r.get("kind").asString
             val text=r.get("text").asString;val name=r.get("display_name").asString
@@ -57,7 +57,7 @@ internal class ExperiencesRepository(private val api: PublicJsonRepository<JsonO
                 r.get("posted_label")?.takeUnless{it.isJsonNull}?.asString,
                 r.get("travel_date")?.takeUnless{it.isJsonNull}?.asString,criteria)
         }
-        ExperiencePage(rows,raw.get("next_offset").takeUnless{it.isJsonNull}?.asInt,count,average,
+        ExperiencePage(rows,raw.get("next_offset").takeUnless{it.isJsonNull}?.asInt,total,count,average,
             stats.get("low_sample").asBoolean,count>=5,summaries)
     }.getOrNull()
 }

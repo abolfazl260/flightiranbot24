@@ -163,5 +163,7 @@
     <string name="service_support_description">دریافت کمک و ارتباط با تیم پشتیبانی</string>
     <string name="service_privacy_description">شیوه نگهداری و استفاده از اطلاعات شما</string>
     <string name="airlines_title">ایرلاین‌ها</string>
+    <string name="passenger_experiences_title">تجربه‌های مسافران</string>
+    <string name="service_experiences_description">خواندن تجربه‌های منتشرشده درباره مسیر، پرواز، فرودگاه و ایرلاین</string>
     <string name="service_airlines_description">راهنمای شرکت‌های هواپیمایی، خدمات و ناوگان</string>
 </resources>

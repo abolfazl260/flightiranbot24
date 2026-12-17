@@ -18,6 +18,7 @@ internal class LocalHomeRepository : HomeRepository {
             HomeDestination.IRAN_FLIGHTS,
             HomeDestination.OFFLINE_AIRPORTS,
             HomeDestination.AIRLINES,
+            HomeDestination.PASSENGER_EXPERIENCES,
             HomeDestination.TELEGRAM_BOT,
             HomeDestination.TELEGRAM_VISA,
             HomeDestination.TELEGRAM_USEFUL,

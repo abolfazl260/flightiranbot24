@@ -8,7 +8,7 @@ class ExperiencesRepositoryTest {
     private fun fixture()=javaClass.getResourceAsStream("/experiences-public-v1.json")!!.bufferedReader().use {JsonParser.parseReader(it).asJsonObject}
     @Test fun sharedPublicFixtureKeepsRealVotesFullTextAndUnknownDates(){
         val page=ExperiencesRepository(null).parse(fixture())!!
-        assertEquals(1,page.count);assertEquals(4.0,page.average!!,0.001);assertTrue(page.lowSample);assertFalse(page.comparison)
+        assertEquals(1,page.totalExperiences);assertEquals(1,page.ratingCount);assertEquals(4.0,page.average!!,0.001);assertTrue(page.lowSample);assertFalse(page.comparison)
         assertEquals(listOf("airline:iran-air","airport:IKA"),page.items.single().targets)
         assertTrue(page.items.single().text.contains("<script>safe text</script>"));assertNull(page.items.single().travelDate)
         assertEquals(5,page.items.single().criteria["cleanliness"])

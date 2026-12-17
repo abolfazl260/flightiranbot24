@@ -10,6 +10,7 @@ internal enum class HomeDestination {
     TICKET_PRICES,
     IRAN_FLIGHTS,
     AIRLINES,
+    PASSENGER_EXPERIENCES,
     TELEGRAM_BOT,
     TELEGRAM_VISA,
     TELEGRAM_AIRPORTS,

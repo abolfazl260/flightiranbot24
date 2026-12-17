@@ -26,7 +26,7 @@ test('actual SQLite projection SQL: authenticated, no private fields, shared cou
  assert.equal((await handleRequest(req('/internal/v1/experiences/record',body,true),e)).status,200);
  assert.equal((await handleRequest(req('/internal/v1/experiences/commit',{generated_at:generated,ids:[1]},true),e)).status,200);
  const first=await handleRequest(req('/api/v1/experiences?target=airport:IKA'),e);assert.equal(first.status,200);assert.equal(first.headers.get('cache-control'),'no-store');
- const data=await first.json();assert.deepEqual(data,fixture);assert(!JSON.stringify(data).includes('owner_id'));
+ const data=await first.json();assert.deepEqual(data,fixture);assert.equal(data.stats.total,1);assert(!JSON.stringify(data).includes('owner_id'));
  const expired=new Date(Date.parse(generated)-1000).toISOString();assert.equal((await handleRequest(req('/internal/v1/experiences/record',{...body,generated_at:expired},true),e)).status,409);
  e.db.prepare('UPDATE experience_projection_meta SET expires_ms=0,invalid_after_ms=?').run(Date.parse(generated));
  assert.equal((await handleRequest(req('/api/v1/experiences'),e)).status,503);
@@ -56,7 +56,7 @@ test('airline criterion means use their own numeric votes and the full filtered 
  }
  await handleRequest(req('/internal/v1/experiences/commit',{generated_at:generated,ids:[1,2,3]},true),e);
  const data=await (await handleRequest(req('/api/v1/experiences?target=airline:iran-air&offset=10'),e)).json();
- assert.equal(data.stats.average,null);assert.equal(data.items.length,0);
+ assert.equal(data.stats.total,3);assert.equal(data.stats.average,null);assert.equal(data.items.length,0);
  assert.deepEqual(data.stats.criteria,{crew:{count:3,average:3.33,low_sample:true},checkin:{count:1,average:2,low_sample:true},baggage:{count:1,average:1,low_sample:true},value:{count:2,average:4.5,low_sample:true}});
  const other=await (await handleRequest(req('/api/v1/experiences?target=airline:emirates'),e)).json();
  assert.deepEqual(other.stats.criteria,{});e.db.close();

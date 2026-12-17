@@ -410,6 +410,7 @@ class SQLiteExperienceService:
             "items": rows[offset : offset + 10],
             "next_offset": offset + 10 if offset + 10 < len(rows) else None,
             "stats": {
+                "total": len(rows),
                 "criteria": {
                     key: {
                         "count": len(votes),
