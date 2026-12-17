@@ -1,11 +1,13 @@
 /**
- * Native Iran flight-board adapter.
+ * Optional Telegram Mini App Iran flight-board adapter.
  *
  * IMPORTANT: fids.airport.ir has no verified public JSON contract in this repo.
  * An operator must inspect an authorized, real JSON feed and explicitly configure
  * FIDS_SOURCE_URL_TEMPLATE on the Worker before this endpoint is usable.
- * Never substitute synthetic flights, scrape unknown HTML or open the website
- * inside the Android app. Keep malformed/blocked feeds unavailable (503).
+ * Android intentionally displays the official website in its hardened WebView;
+ * this Worker adapter is a separate Telegram Mini App integration. Never
+ * substitute synthetic flights or scrape unknown HTML. Keep malformed/blocked
+ * feeds unavailable (503).
  */
 const ALLOWED_AIRPORTS = new Set([
   "THR", "MHD", "SYZ", "IFN", "TBZ", "AWZ", "BND", "KER", "ZAH", "OMH"
