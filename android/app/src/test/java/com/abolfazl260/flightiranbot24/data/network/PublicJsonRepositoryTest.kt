@@ -1,7 +1,6 @@
 package com.abolfazl260.flightiranbot24.data.network
 
 import com.abolfazl260.flightiranbot24.domain.network.NetworkResult
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -39,26 +38,83 @@ class PublicJsonRepositoryTest {
                 MockResponse()
                     .setResponseCode(200)
                     .setHeader("Content-Type", "application/json")
-                    .setBody("{\"status\":\"ready\",\"count\":3}")
+                    .setBody("{\\"status\\":\\"ready\\",\\"count\\":3}")
             )
             server.enqueue(
-                MockResponse().setResponseCode(503).setBody("{\"error\":\"unavailable\"}")
+                MockResponse().setResponseCode(503).setBody("{\\"error\\":\\"unavailable\\"}")
             )
             val client = PublicHttpClientFactory.create(
                 server.url("/").toString(), allowLoopbackHttpForTests = true
             )
             val ok = client.fetch("api/v1/public-health")
             assertTrue(ok is NetworkResult.Success)
-            assertEquals(
-                "ready",
-                (ok as NetworkResult.Success).value.get("status").asString,
-            )
+            assertEquals("ready", (ok as NetworkResult.Success).value.get("status").asString)
             assertEquals(3, ok.value.get("count").asInt)
             assertEquals("GET /api/v1/public-health HTTP/1.1", server.takeRequest().requestLine)
-            assertEquals(
-                NetworkResult.HttpFailure(503),
-                client.fetch("api/v1/public-health"),
+            assertEquals(NetworkResult.HttpFailure(503), client.fetch("api/v1/public-health"))
+        }
+    }
+
+    @Test
+    fun realRetrofitRepositoryDispatchesHistoryRoutesAndExperiencesWithEncodedQueries() = runBlocking {
+        MockWebServer().use { server ->
+            server.start()
+            repeat(3) {
+                server.enqueue(
+                    MockResponse().setHeader("Content-Type", "application/json").setBody("{}")
+                )
+            }
+            val client = PublicHttpClientFactory.create(
+                server.url("/").toString(), allowLoopbackHttpForTests = true
             )
+            assertTrue(client.fetch(
+                "api/v1/tickets/history?origin=IKA&destination=MHD"
+            ) is NetworkResult.Success)
+            assertTrue(client.fetch(
+                "api/v1/tickets/history/routes?offset=10000"
+            ) is NetworkResult.Success)
+            assertTrue(client.fetch(
+                "api/v1/experiences?target=airline%3Airan-air&q=%D8%AA%D8%AC%D8%B1%D8%A8%D9%87&sort=helpful&offset=10"
+            ) is NetworkResult.Success)
+
+            assertEquals(
+                "/api/v1/tickets/history?origin=IKA&destination=MHD",
+                server.takeRequest().path
+            )
+            assertEquals(
+                "/api/v1/tickets/history/routes?offset=10000",
+                server.takeRequest().path
+            )
+            assertEquals(
+                "/api/v1/experiences?target=airline%3Airan-air&q=%D8%AA%D8%AC%D8%B1%D8%A8%D9%87&sort=helpful&offset=10",
+                server.takeRequest().path
+            )
+            assertEquals(3, server.requestCount)
+        }
+    }
+
+    @Test
+    fun queryParameterOrderIsIrrelevantAndVisaContractsRemainSupported() = runBlocking {
+        MockWebServer().use { server ->
+            server.start()
+            repeat(4) {
+                server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("{}"))
+            }
+            val client = PublicHttpClientFactory.create(
+                server.url("/").toString(), allowLoopbackHttpForTests = true
+            )
+            val paths = listOf(
+                "api/v1/visa/list?passport=IR",
+                "api/v1/visa/rule?destination=TR&passport=IR",
+                "api/v1/tickets/history?destination=MHD&origin=IKA",
+                "api/v1/experiences?offset=0&sort=newest&q=&target=airport%3AIKA",
+            )
+            paths.forEach { assertTrue("$it should be accepted", client.fetch(it) is NetworkResult.Success) }
+            assertEquals("/api/v1/visa/list?passport=IR", server.takeRequest().path)
+            assertEquals("/api/v1/visa/rule?destination=TR&passport=IR", server.takeRequest().path)
+            assertEquals("/api/v1/tickets/history?destination=MHD&origin=IKA", server.takeRequest().path)
+            assertEquals("/api/v1/experiences?offset=0&sort=newest&q=&target=airport%3AIKA", server.takeRequest().path)
+            assertEquals(4, server.requestCount)
         }
     }
 
@@ -75,52 +131,44 @@ class PublicJsonRepositoryTest {
             val client = PublicHttpClientFactory.create(
                 server.url("/").toString(), allowLoopbackHttpForTests = true
             )
-            assertEquals(NetworkResult.InvalidResponse, client.fetch("api/v1/countries"))
-            assertEquals(NetworkResult.HttpFailure(302), client.fetch("api/v1/countries"))
+            assertEquals(NetworkResult.InvalidResponse, client.fetch("api/v1/airports"))
+            assertEquals(NetworkResult.HttpFailure(302), client.fetch("api/v1/airports"))
             assertEquals(2, server.requestCount)
         }
     }
 
     @Test
-    fun rejectsAbsoluteUrlsTraversalQueriesAndMalformedEndpointsBeforeNetwork() = runBlocking {
+    fun rejectsUnknownEndpointsUnsafePathsAndMalformedQueriesBeforeNetwork() = runBlocking {
         MockWebServer().use { server ->
             server.start()
             val client = PublicHttpClientFactory.create(
                 server.url("/").toString(), allowLoopbackHttpForTests = true
             )
-            for (bad in listOf(
-                "", "../api/v1/countries", "api/v2/countries", "api/v1/../secrets",
-                "https://example.com/", "//other-host/", "api/v1/countries?token=test",
-                "api/v1/%2e%2e/secrets", "api/v1/name#fragment", "api/v1/countries/",
-            )) {
-                assertEquals(bad, NetworkResult.InvalidEndpoint, client.fetch(bad))
+            val bad = listOf(
+                "", "../api/v1/airports", "api/v2/airports", "api/v1/../secrets",
+                "https://example.com/", "//other-host/", "api/v1/countries",
+                "api/v1/tickets/history", "api/v1/tickets/history?origin=IKA",
+                "api/v1/tickets/history?origin=IKA&destination=MHD&token=x",
+                "api/v1/tickets/history?origin=IKA&origin=THR&destination=MHD",
+                "api/v1/tickets/history?origin=%ZZ&destination=MHD",
+                "api/v1/tickets/history?origin=%C3%28&destination=MHD",
+                "api/v1/tickets/history/routes?offset=10001",
+                "api/v1/tickets/history/routes?offset=-1",
+                "api/v1/experiences?target=airport%3AIKA&q=&sort=unknown&offset=0",
+                "api/v1/experiences?target=airport%3Aika&q=&sort=newest&offset=0",
+                "api/v1/experiences?target=airport%3AIKA&q=bad&sort=newest&offset=10001",
+                "api/v1/experiences?target=airport%3AIKA&q=&q=x&sort=newest&offset=0",
+                "api/v1/visa/list?passport=IR&token=test",
+                "api/v1/visa/rule?passport=IR&destination=../",
+                "api/v1/visa/rule?passport=ir&destination=TR",
+                "api/v1/iran/fids/XXX/departures?debug=true",
+                "api/v1/%2e%2e/secrets", "api/v1/name#fragment", "api/v1/airports/",
+                "api/v1/tickets/history?origin=IKA&destination=MHD%00",
+            )
+            for (path in bad) {
+                assertEquals(path, NetworkResult.InvalidEndpoint, client.fetch(path))
             }
             assertEquals(0, server.requestCount)
-        }
-    }
-
-    @Test
-    fun permitsOnlyBoundedVisaQueryParametersOnPublicApi() = runBlocking {
-        MockWebServer().use { server ->
-            server.start()
-            server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("{}"))
-            server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("{}"))
-            val client = PublicHttpClientFactory.create(
-                server.url("/").toString(), allowLoopbackHttpForTests = true
-            )
-            assertTrue(client.fetch("api/v1/visa/list?passport=IR") is NetworkResult.Success)
-            assertTrue(client.fetch("api/v1/visa/rule?passport=IR&destination=TR") is NetworkResult.Success)
-            assertEquals("/api/v1/visa/list?passport=IR", server.takeRequest().path)
-            assertEquals("/api/v1/visa/rule?passport=IR&destination=TR", server.takeRequest().path)
-            for (bad in listOf(
-                "api/v1/visa/list?passport=ir", "api/v1/visa/list?passport=IR&token=bad",
-                "api/v1/visa/rule?passport=IR&destination=../",
-                "api/v1/visa/rule?destination=TR&passport=IR",
-                "api/v1/visa/rule?passport=IR&destination=TR#frag",
-            )) {
-                assertEquals(NetworkResult.InvalidEndpoint, client.fetch(bad))
-            }
-            assertEquals(2, server.requestCount)
         }
     }
 
@@ -128,9 +176,7 @@ class PublicJsonRepositoryTest {
     fun timeoutReturnsRetryableTypedFailureWithoutLeakingTransportText() = runBlocking {
         MockWebServer().use { server ->
             server.start()
-            server.enqueue(
-                MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE)
-            )
+            server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
             val client = PublicHttpClientFactory.create(
                 server.url("/").toString(),
                 allowLoopbackHttpForTests = true,
