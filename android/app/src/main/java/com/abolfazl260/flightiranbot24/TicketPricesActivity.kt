@@ -543,6 +543,7 @@ private fun FareCard(fare: TicketFare, onOpenHistory: (() -> Unit)?) {
         else -> MaterialTheme.colorScheme.errorContainer
     }
     val average = fare.averageToman?.takeIf { it > 0 }
+    // The shared FareSummaryCard is the single source of the snapshot timestamp.
     val largeType = LocalDensity.current.fontScale >= 1.4f
 
     Card(
