@@ -22,6 +22,11 @@ async def test_history_api_is_public_bounded_and_matches_telegram_repository(tmp
     for days, hour, price in [(20, 1, 500), (2, 1, 400), (2, 2, 200), (1, 1, 300)]:
         await repo.record_snapshot([("A", "B", price), ("A", "C", price+50)],
             captured_at=today-timedelta(days=days)+timedelta(hours=hour), retention_days=21)
+    await repo.record_snapshot(
+        [("تهران", "ارومیه", 250)],
+        captured_at=today - timedelta(days=1) + timedelta(hours=3),
+        retention_days=21,
+    )
     expected = await repo.get_route_daily_minimums("A", "B")
     projection = await public_history_documents(repo)
     assert next(d for d in projection if d["destination"] == "B")["points"] == (
@@ -44,6 +49,14 @@ async def test_history_api_is_public_bounded_and_matches_telegram_repository(tmp
         assert (await client.get("/api/v1/tickets/history?origin=A")).status_code == 422
         empty = (await client.get("/api/v1/tickets/history?origin=X&destination=Y")).json()
         assert empty["points"] == [] and empty["observed_at"] is None
+        persian = await client.get(
+            "/api/v1/tickets/history",
+            params={"origin": "تهران", "destination": "ارومیه"},
+        )
+        assert persian.status_code == 200
+        assert persian.json()["origin"] == "تهران"
+        assert persian.json()["destination"] == "ارومیه"
+        assert persian.json()["points"][0]["price_toman"] == 250
     await db.close()
 
 
