@@ -166,4 +166,7 @@
     <string name="passenger_experiences_title">تجربه‌های مسافران</string>
     <string name="service_experiences_description">خواندن تجربه‌های منتشرشده درباره مسیر، پرواز، فرودگاه و ایرلاین</string>
     <string name="service_airlines_description">راهنمای شرکت‌های هواپیمایی، خدمات و ناوگان</string>
+    <string name="home_core_services_subtitle">هشت خدمت اصلی، با دسترسی مستقیم از همین صفحه</string>
+    <string name="home_assistant_title">دستیار سفر</string>
+    <string name="home_useful_title">اطلاعات کاربردی سفر</string>
 </resources>
